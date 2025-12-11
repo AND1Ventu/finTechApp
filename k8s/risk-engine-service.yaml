@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: risk-scoring-engine
+spec:
+  selector:
+    app: risk-scoring-engine
+  ports:
+    - protocol: TCP
+      port: 8082
+      targetPort: 8082
+  type: LoadBalancer # Expose externally for testing

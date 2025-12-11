@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: risk-scoring-engine
+spec:
+  replicas: 3 # Requirement: 3 replicas for load balancing
+  selector:
+    matchLabels:
+      app: risk-scoring-engine
+  template:
+    metadata:
+      labels:
+        app: risk-scoring-engine
+    spec:
+      containers:
+      - name: risk-scoring-engine
+        image: risk-scoring-engine:latest
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: RAPIDAPI_KEY
+          valueFrom:
+            secretKeyRef:
+              name: fintech-secrets
+              key: RAPIDAPI_KEY
+        - name: ML_MODEL_PATH
+          value: /app/model/credit_score_model.onnx
+        - name: JAVA_TOOL_OPTIONS
+          value: "-XX:MaxRAMPercentage=75.0"
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "500m"
+          limits:
+            memory: "1Gi"
+            cpu: "1000m"
+        ports:
+        - containerPort: 8082
+        livenessProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8082
+          initialDelaySeconds: 45
+          periodSeconds: 15
+        readinessProbe:
+          httpGet:
+            path: /actuator/health/readiness
+            port: 8082
+          initialDelaySeconds: 20
+          periodSeconds: 15
+        volumeMounts:
+        - name: model-volume
+          mountPath: /app/model
+      volumes:
+      - name: model-volume
+        configMap:
+          name: ml-model-config # In real scenario, better to bake into image or use PVC

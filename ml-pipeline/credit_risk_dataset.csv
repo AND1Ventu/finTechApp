@@ -1,0 +1,6 @@
+annual_income,employment_length,debt_to_income,default
+50000,5,0.3,0
+60000,2,0.4,1
+80000,10,0.2,0
+120000,8,0.1,0
+45000,1,0.5,1
